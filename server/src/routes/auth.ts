@@ -11,6 +11,7 @@ import {
   verifyEmailActionToken,
 } from '../services/tokenService.js';
 import { sendEmailOtp, verifyEmailOtp, verifyTurnstile } from '../services/otpService.js';
+import { sendPassEmail } from '../services/passEmailService.js';
 import { createParticipantWithQr, getActivePassByUserId } from '../services/passService.js';
 import {
   assignReferralCodeInTx,
@@ -371,6 +372,19 @@ async function handleUnifiedRegister(
       user: formatUserResponse(created),
       pass,
     });
+
+    // Send QR entry pass email asynchronously (auto-activates when ENABLE_EMAIL_OTP=true + SMTP set)
+    if (pass && pass.qrToken) {
+      sendPassEmail({
+        to: created.email,
+        fullName: created.full_name,
+        registrationId: pass.registrationId,
+        category: pass.category,
+        qrToken: pass.qrToken,
+      }).catch((err) => {
+        console.warn('[Pass Email Error]', err instanceof Error ? err.message : err);
+      });
+    }
   } catch (err) {
     next(err);
   }
