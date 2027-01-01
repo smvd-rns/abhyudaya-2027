@@ -21,6 +21,8 @@ export default function Partners() {
                   alt={p.name}
                   width={p.w}
                   height={p.h}
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   className="h-14 w-auto select-none object-contain min-[420px]:h-16 sm:h-24"
                 />

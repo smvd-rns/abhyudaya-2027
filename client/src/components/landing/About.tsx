@@ -14,6 +14,8 @@ export default function About() {
                 alt="ISKCON IIYC"
                 width={252}
                 height={264}
+                loading="lazy"
+                decoding="async"
                 className="absolute left-0 top-0 h-auto w-[clamp(44px,13%,64px)]"
               />
               <img
@@ -21,6 +23,8 @@ export default function About() {
                 alt="Abhyudaya"
                 width={1511}
                 height={843}
+                loading="lazy"
+                decoding="async"
                 className="absolute right-0 top-0 h-auto w-[clamp(96px,32%,140px)]"
               />
               <img
@@ -28,6 +32,8 @@ export default function About() {
                 alt="Three young people in profile looking ahead, with Mumbai landmarks, a walking sage and sunrise woven into their silhouettes"
                 width={770}
                 height={622}
+                loading="lazy"
+                decoding="async"
                 className="mx-auto block h-auto w-[92%] pt-[8%]"
                 style={{
                   WebkitMaskImage: 'linear-gradient(to bottom,#000 78%,transparent)',

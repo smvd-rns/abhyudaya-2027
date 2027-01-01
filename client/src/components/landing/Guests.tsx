@@ -34,6 +34,8 @@ function Face({ g, size, className = '' }: { g: Guest; size: number; className?:
       alt=""
       width={g.img.w}
       height={g.img.h}
+      loading="lazy"
+      decoding="async"
       draggable={false}
       style={{ width: size, height: size }}
       className={`rounded-full object-cover object-top ${className}`}
@@ -127,6 +129,8 @@ export default function Guests() {
                       alt={`${g.honorific} ${g.name}`}
                       width={g.img.w}
                       height={g.img.h}
+                      loading="lazy"
+                      decoding="async"
                       draggable={false}
                       style={{
                         maskImage: 'linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%)',

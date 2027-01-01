@@ -138,6 +138,8 @@ export function Footer({ onOpenAuth }: FooterProps = {}) {
                     alt={p.name}
                     width={p.w}
                     height={p.h}
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="h-12 w-auto select-none object-contain"
                   />

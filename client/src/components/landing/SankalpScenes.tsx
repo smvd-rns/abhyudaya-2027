@@ -4,6 +4,8 @@ export default function SankalpScene({ n }: { n: string }) {
       <img
         src={`/sankalps/bg-${n}.webp`}
         alt=""
+        loading="lazy"
+        decoding="async"
         draggable={false}
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top"
       />

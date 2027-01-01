@@ -35,6 +35,8 @@ export default function Events() {
                     <img
                       src={e.img}
                       alt={e.title}
+                      loading="lazy"
+                      decoding="async"
                       style={{ objectPosition: pos }}
                       className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                     />

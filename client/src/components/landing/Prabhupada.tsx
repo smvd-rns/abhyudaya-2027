@@ -14,6 +14,8 @@ export default function Prabhupada() {
               alt="A.C. Bhaktivedanta Swami Srila Prabhupada reading with a smile"
               width={584}
               height={701}
+              loading="lazy"
+              decoding="async"
               className="h-auto w-full"
               style={{
                 maskImage: 'linear-gradient(to right,transparent 0%,#000 28%),linear-gradient(to bottom,#000 58%,transparent 96%)',
