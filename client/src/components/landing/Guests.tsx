@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Arrow from './Arrow';
 import Container from './Container';
 import { Reveal } from './Reveal';
@@ -52,10 +52,21 @@ function Face({ g, size, className = '' }: { g: Guest; size: number; className?:
 export default function Guests() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
+  const paused = useRef(false);
   const at = (i: number) => guests[((i % N) + N) % N];
   const g = at(active);
   const go = (d: number) => setActive((a) => (a + d + N) % N);
   const dur = reduce ? 0 : 0.45;
+
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => {
+      if (!paused.current && !document.hidden) {
+        setActive((a) => (a + 1) % N);
+      }
+    }, 4000);
+    return () => clearInterval(id);
+  }, [reduce]);
 
   const around = [-3, -2, -1, 1, 2, 3].map((d) => ({
     d,
@@ -69,7 +80,15 @@ export default function Guests() {
       <Container>
         <SectionHead old title="Dignitaries" sub="The people joining Abhyudaya on 6 February 2027." />
         <Reveal>
-          <div className="relative" aria-roledescription="carousel" aria-label="Guests">
+          <div
+            className="relative"
+            aria-roledescription="carousel"
+            aria-label="Guests"
+            onMouseEnter={() => { paused.current = true; }}
+            onMouseLeave={() => { paused.current = false; }}
+            onFocus={() => { paused.current = true; }}
+            onBlur={() => { paused.current = false; }}
+          >
             <AnimatePresence mode="wait">
               <motion.p
                 key={g.slug + '-word'}
