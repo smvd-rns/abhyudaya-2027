@@ -21,7 +21,7 @@ export function signAuthCookie(res: Response, payload: AuthSessionPayload): void
   const token = jwt.sign(payload, env.jwtSecret, { expiresIn: '30d' });
   res.cookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: env.isProd,
+    secure: env.cookieSecure,
     sameSite: 'lax',
     path: '/',
     maxAge: 30 * 24 * 60 * 60 * 1000,
@@ -31,7 +31,7 @@ export function signAuthCookie(res: Response, payload: AuthSessionPayload): void
 export function clearAuthCookie(res: Response): void {
   res.clearCookie(AUTH_COOKIE_NAME, {
     httpOnly: true,
-    secure: env.isProd,
+    secure: env.cookieSecure,
     sameSite: 'lax',
     path: '/',
   });
