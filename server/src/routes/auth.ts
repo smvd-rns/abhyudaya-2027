@@ -442,7 +442,14 @@ authRouter.post(
   }
 );
 
-authRouter.post('/reset-password', async (req, res, next) => {
+authRouter.post(
+  '/reset-password',
+  rateLimit({
+    prefix: 'reset-pw',
+    windowSeconds: 900,
+    maxRequests: 15,
+  }),
+  async (req, res, next) => {
   try {
     const data = resetPasswordSchema.parse(req.body);
     let verifiedEmail: string;

@@ -136,7 +136,8 @@ adminRouter.get('/overview', async (_req, res, next) => {
 adminRouter.get('/devotees', async (req, res, next) => {
   try {
     const q = String(req.query.q || '').trim();
-    const page = Math.max(1, Number(req.query.page || 1));
+    const parsedPage = Number.parseInt(String(req.query.page || '1'), 10);
+    const page = Number.isFinite(parsedPage) ? Math.max(1, Math.min(10000, parsedPage)) : 1;
     const limit = 25;
     const offset = (page - 1) * limit;
 
@@ -144,6 +145,8 @@ adminRouter.get('/devotees', async (req, res, next) => {
       ? `AND (p.full_name ILIKE $2 OR p.mobile ILIKE $2 OR p.email ILIKE $2 OR p.registration_id ILIKE $2)`
       : '';
     const params: unknown[] = q ? ['YOUTH', `%${q}%`] : ['YOUTH'];
+    const limitParam = params.length + 1;
+    const offsetParam = params.length + 2;
 
     const countRes = await query<{ total: string }>(
       `SELECT COUNT(*)::text AS total FROM participants p WHERE p.category = $1 AND p.status = 'ACTIVE' ${filterSql}`,
@@ -177,8 +180,8 @@ adminRouter.get('/devotees', async (req, res, next) => {
        LEFT JOIN redemptions rg ON rg.participant_id = p.id AND rg.redemption_type = 'GIFT'
        WHERE p.category = $1 AND p.status = 'ACTIVE' ${filterSql}
        ORDER BY p.created_at DESC
-       LIMIT ${limit} OFFSET ${offset}`,
-      params
+       LIMIT $${limitParam} OFFSET $${offsetParam}`,
+      [...params, limit, offset]
     );
 
     res.json({
@@ -651,8 +654,10 @@ function buildAmbassadorWhere(queryParams: Record<string, unknown>) {
 adminRouter.get('/ambassadors', async (req, res, next) => {
   try {
     const sortParam = String(req.query.sort || 'referrals_desc');
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(100, Math.max(1, Number(req.query.limit || 25)));
+    const parsedPage = Number.parseInt(String(req.query.page || '1'), 10);
+    const page = Number.isFinite(parsedPage) ? Math.max(1, Math.min(10000, parsedPage)) : 1;
+    const parsedLimit = Number.parseInt(String(req.query.limit || '25'), 10);
+    const limit = Number.isFinite(parsedLimit) ? Math.min(100, Math.max(1, parsedLimit)) : 25;
     const offset = (page - 1) * limit;
 
     const orderBySql =

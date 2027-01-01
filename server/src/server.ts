@@ -38,8 +38,8 @@ app.use('/api/gita', gitaRouter);
 
 app.use(errorHandler);
 
-const server = app.listen(env.port, () => {
-  console.log(`Abhyudaya API running on port ${env.port} (${env.nodeEnv})`);
+const server = app.listen(env.port, '127.0.0.1', () => {
+  console.log(`Abhyudaya API running on 127.0.0.1:${env.port} (${env.nodeEnv})`);
   ensureReferralSchemaAndBackfill().catch((err) => {
     console.warn('[Referral Backfill Note]', err instanceof Error ? err.message : err);
   });
