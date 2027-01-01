@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { query, withTransaction } from '../config/db.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -559,6 +561,100 @@ authRouter.post(
       );
 
       res.json({ message: 'Password changed successfully.' });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+const googleAuthSchema = z.object({
+  credential: z.string().min(20, 'Missing Google credential token.'),
+});
+
+const googleClient = new OAuth2Client();
+
+authRouter.post(
+  '/google',
+  rateLimit({
+    prefix: 'google-auth',
+    windowSeconds: 900,
+    maxRequests: 40,
+  }),
+  async (req, res, next) => {
+    try {
+      if (!env.googleClientId) {
+        res.status(503).json({ error: 'Google Sign-In is not configured on this server.' });
+        return;
+      }
+
+      const { credential } = googleAuthSchema.parse(req.body);
+      let payload;
+      try {
+        const ticket = await googleClient.verifyIdToken({
+          idToken: credential,
+          audience: env.googleClientId,
+        });
+        payload = ticket.getPayload();
+      } catch {
+        res.status(401).json({ error: 'Invalid or expired Google sign-in token.' });
+        return;
+      }
+
+      if (!payload?.email || !payload.email_verified) {
+        res.status(400).json({ error: 'Your Google account email is not verified.' });
+        return;
+      }
+
+      const email = payload.email.toLowerCase();
+      const existingRes = await query<{
+        id: string;
+        full_name: string;
+        email: string;
+        mobile: string | null;
+        role: 'DEVOTEE' | 'SEVA_VOLUNTEER' | 'ADMIN';
+        approval_status: string;
+        can_scan_checkin: boolean;
+        can_scan_prasadam: boolean;
+        can_scan_gift: boolean;
+        referral_code: string | null;
+        is_active: boolean;
+      }>(
+        `SELECT id, full_name, email, mobile, role, approval_status,
+                can_scan_checkin, can_scan_prasadam, can_scan_gift,
+                referral_code, is_active
+         FROM users
+         WHERE LOWER(email) = $1
+         LIMIT 1`,
+        [email]
+      );
+
+      const existingUser = existingRes.rows[0];
+      if (existingUser) {
+        if (!existingUser.is_active || existingUser.approval_status === 'REVOKED') {
+          res.status(403).json({ error: 'This account has been deactivated.' });
+          return;
+        }
+        if (!existingUser.referral_code) {
+          existingUser.referral_code = await ensureUserReferralCode(existingUser.id);
+        }
+        signAuthCookie(res, { sub: existingUser.id, role: existingUser.role });
+        const pass = await getActivePassByUserId(existingUser.id);
+        res.json({
+          alreadyRegistered: true,
+          user: formatUserResponse(existingUser),
+          pass,
+        });
+        return;
+      }
+
+      // New user: Google already verified their email — skip OTP completely!
+      const verifiedEmailToken = signVerifiedEmailToken(email, 'SIGNUP');
+      res.json({
+        alreadyRegistered: false,
+        verifiedEmailToken,
+        email,
+        fullName: payload.name || '',
+      });
     } catch (err) {
       next(err);
     }

@@ -28,6 +28,7 @@ export const env = {
   otpSecret: requireSecret('OTP_SECRET', 'dev-otp-secret-change-before-production-2027'),
   qrHmacSecret: requireSecret('QR_HMAC_SECRET', 'dev-qr-secret-change-before-production-2027'),
   turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY?.trim() || '',
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || '',
   smtpHost: process.env.SMTP_HOST?.trim() || '',
   smtpPort: Number(process.env.SMTP_PORT || 587),
   smtpSecure: process.env.SMTP_SECURE === 'true',

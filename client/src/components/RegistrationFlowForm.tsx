@@ -11,6 +11,7 @@ import {
 import type { EntryPass, User } from '../types';
 import { OtpModal } from './OtpModal';
 import { SearchableSelect } from './SearchableSelect';
+import { GoogleSignInButton, type GoogleAuthResult } from './GoogleSignInButton';
 
 const STATE_UT_GROUPS = [
   { label: 'States (28)', options: INDIAN_STATES },
@@ -20,15 +21,51 @@ const STATE_UT_GROUPS = [
 interface RegistrationFlowFormProps {
   role: 'DEVOTEE' | 'SEVA_VOLUNTEER';
   onSuccess: (user: User) => void;
+  prefilledGoogle?: {
+    email: string;
+    fullName: string;
+    verifiedEmailToken: string;
+  } | null;
 }
 
-export function RegistrationFlowForm({ role, onSuccess }: RegistrationFlowFormProps) {
+export function RegistrationFlowForm({
+  role,
+  onSuccess,
+  prefilledGoogle = null,
+}: RegistrationFlowFormProps) {
   const { setSession } = useAuth();
 
-  const [step, setStep] = useState<1 | 2>(1);
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [verifiedEmailToken, setVerifiedEmailToken] = useState('');
+  const [step, setStep] = useState<1 | 2>(prefilledGoogle ? 2 : 1);
+  const [fullName, setFullName] = useState(prefilledGoogle?.fullName || '');
+  const [email, setEmail] = useState(prefilledGoogle?.email || '');
+  const [verifiedEmailToken, setVerifiedEmailToken] = useState(
+    prefilledGoogle?.verifiedEmailToken || ''
+  );
+
+  useEffect(() => {
+    if (prefilledGoogle) {
+      setFullName(prefilledGoogle.fullName || '');
+      setEmail(prefilledGoogle.email);
+      setVerifiedEmailToken(prefilledGoogle.verifiedEmailToken);
+      setStep(2);
+      setError(null);
+    }
+  }, [prefilledGoogle]);
+
+  const handleGoogleResult = (res: GoogleAuthResult) => {
+    setError(null);
+    if (res.alreadyRegistered && res.user) {
+      setSession(res.user, res.pass || null);
+      onSuccess(res.user);
+      return;
+    }
+    if (res.verifiedEmailToken && res.email) {
+      setEmail(res.email);
+      if (res.fullName) setFullName(res.fullName);
+      setVerifiedEmailToken(res.verifiedEmailToken);
+      setStep(2);
+    }
+  };
 
   const [mobile, setMobile] = useState('');
   const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>('Male');
@@ -235,6 +272,11 @@ export function RegistrationFlowForm({ role, onSuccess }: RegistrationFlowFormPr
 
       {step === 1 ? (
         <form onSubmit={handleStep1Submit} className="space-y-4">
+          <GoogleSignInButton
+            text="continue_with"
+            onResult={handleGoogleResult}
+            onError={(msg) => setError(msg)}
+          />
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
             <input

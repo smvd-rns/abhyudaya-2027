@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import type { EntryPass, User } from '../types';
 import { OtpModal } from './OtpModal';
 import { RegistrationFlowForm } from './RegistrationFlowForm';
+import { GoogleSignInButton, type GoogleAuthResult } from './GoogleSignInButton';
 
 export type AuthModalMode = 'register' | 'login' | 'forgot';
 
@@ -33,6 +34,28 @@ export function AuthModal({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [prefilledGoogle, setPrefilledGoogle] = useState<{
+    email: string;
+    fullName: string;
+    verifiedEmailToken: string;
+  } | null>(null);
+
+  const handleGoogleLoginResult = (res: GoogleAuthResult) => {
+    setError(null);
+    if (res.alreadyRegistered && res.user) {
+      setSession(res.user, res.pass || null);
+      routeAfterAuth(res.user);
+      return;
+    }
+    if (res.verifiedEmailToken && res.email) {
+      setPrefilledGoogle({
+        email: res.email,
+        fullName: res.fullName || '',
+        verifiedEmailToken: res.verifiedEmailToken,
+      });
+      setMode('register');
+    }
+  };
 
   // Reset OTP state
   const [otpOpen, setOtpOpen] = useState(false);
@@ -234,11 +257,20 @@ export function AuthModal({
 
           <div className="p-6 max-h-[80vh] overflow-y-auto">
             {mode === 'register' && (
-              <RegistrationFlowForm role="DEVOTEE" onSuccess={routeAfterAuth} />
+              <RegistrationFlowForm
+                role="DEVOTEE"
+                onSuccess={routeAfterAuth}
+                prefilledGoogle={prefilledGoogle}
+              />
             )}
 
             {mode === 'login' && (
               <form onSubmit={handleLogin} className="space-y-4">
+                <GoogleSignInButton
+                  text="continue_with"
+                  onResult={handleGoogleLoginResult}
+                  onError={(msg) => setError(msg)}
+                />
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Registered Email Address
