@@ -518,6 +518,53 @@ authRouter.post(
   }
 });
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required.'),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters.').max(100),
+});
+
+authRouter.post(
+  '/change-password',
+  requireAuth,
+  rateLimit({
+    prefix: 'change-pw',
+    windowSeconds: 900,
+    maxRequests: 15,
+    keyFn: (req) => req.user?.id || req.ip || 'unknown',
+  }),
+  async (req, res, next) => {
+    try {
+      const data = changePasswordSchema.parse(req.body);
+
+      const userRes = await query<{ password_hash: string }>(
+        `SELECT password_hash FROM users WHERE id = $1 AND is_active = TRUE`,
+        [req.user!.id]
+      );
+      const row = userRes.rows[0];
+      if (!row) {
+        res.status(404).json({ error: 'Account not found.' });
+        return;
+      }
+
+      const match = await bcrypt.compare(data.currentPassword, row.password_hash);
+      if (!match) {
+        res.status(400).json({ error: 'Current password is incorrect.' });
+        return;
+      }
+
+      const newHash = await bcrypt.hash(data.newPassword, BCRYPT_ROUNDS);
+      await query(
+        `UPDATE users SET password_hash = $2, updated_at = NOW() WHERE id = $1`,
+        [req.user!.id, newHash]
+      );
+
+      res.json({ message: 'Password changed successfully.' });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 authRouter.post('/logout', (_req, res) => {
   clearAuthCookie(res);
   res.json({ ok: true });

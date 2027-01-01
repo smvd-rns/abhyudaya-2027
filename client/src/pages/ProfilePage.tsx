@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, LogOut, QrCode, Sparkles, User as UserIcon } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, KeyRound, LogOut, QrCode, Sparkles, User as UserIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
@@ -35,6 +35,43 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwSuccess, setPwSuccess] = useState<string | null>(null);
+  const [pwError, setPwError] = useState<string | null>(null);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwSuccess(null);
+    setPwError(null);
+    if (newPassword.length < 6) {
+      setPwError('New password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPwError('New passwords do not match.');
+      return;
+    }
+    setPwSaving(true);
+    try {
+      await apiFetch<{ message: string }>('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      setPwSuccess('Password updated successfully!');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'Unable to change password.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -290,6 +327,91 @@ export function ProfilePage() {
               className="w-full py-3.5 rounded-xl font-extrabold text-sm text-white bg-abhyudaya-cta shadow disabled:opacity-50"
             >
               {saving ? 'Saving Changes...' : 'Save Profile Changes'}
+            </button>
+          </form>
+        </section>
+
+        {/* Change Password */}
+        <section className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-extrabold text-navy-900 flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-saffron-500" />
+              Change Password
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowPasswords((v) => !v)}
+              className="text-xs font-bold text-abhyuday-soft hover:text-ink inline-flex items-center gap-1"
+            >
+              {showPasswords ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              {showPasswords ? 'Hide' : 'Show'}
+            </button>
+          </div>
+
+          <form onSubmit={handleChangePassword} className="space-y-3.5">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Current Password
+              </label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Enter your current password"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saffron-500 focus:outline-none text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  New Password
+                </label>
+                <input
+                  type={showPasswords ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saffron-500 focus:outline-none text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type={showPasswords ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="Re-enter new password"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saffron-500 focus:outline-none text-sm"
+                />
+              </div>
+            </div>
+
+            {pwSuccess && (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4" />
+                {pwSuccess}
+              </div>
+            )}
+            {pwError && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-bold text-red-600">
+                {pwError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={pwSaving}
+              className="w-full py-3 rounded-full font-bold text-sm text-white bg-ink hover:bg-[#0d1633] shadow-sm transition disabled:opacity-50"
+            >
+              {pwSaving ? 'Updating Password...' : 'Update Password'}
             </button>
           </form>
         </section>

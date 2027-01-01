@@ -1,4 +1,4 @@
-import { BookOpen, Compass, Gift, Home, LogOut, QrCode, Share2, User as UserIcon } from 'lucide-react';
+import { BookOpen, Compass, ExternalLink, Gift, Home, LogOut, QrCode, Share2, User as UserIcon } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { BrandLogo } from '../BrandLogo';
@@ -13,7 +13,7 @@ export function ParticipantShell({ children }: ParticipantShellProps) {
   const { user, logout } = useAuth();
 
   const navItems = [
-    { label: 'Home', mobileLabel: 'Home', to: '/dashboard', icon: Home },
+    { label: 'Dashboard', mobileLabel: 'Dash', to: '/dashboard', icon: Home },
     { label: 'Sankalps', mobileLabel: 'Sankalps', to: '/sankalps', icon: Compass },
     { label: 'My Impact', mobileLabel: 'Impact', to: '/impact', icon: Share2 },
     { label: 'Matchless Gifts', mobileLabel: 'Gifts', to: '/matchless-gifts', icon: Gift },
@@ -46,7 +46,7 @@ export function ParticipantShell({ children }: ParticipantShellProps) {
       {/* Compact Header (Mobile & Desktop) */}
       <header className="no-print sticky top-0 z-30 bg-abhyuday-bg/95 backdrop-blur-md text-ink border-b border-abhyuday-rule/80">
         <div className="max-w-5xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
-          <Link to="/dashboard" className="shrink-0">
+          <Link to="/" className="shrink-0" title="Go to main Abhyudaya home page">
             <BrandLogo size="sm" />
           </Link>
 
@@ -71,8 +71,16 @@ export function ParticipantShell({ children }: ParticipantShellProps) {
             })}
           </nav>
 
-          {/* Right User / Logout */}
+          {/* Right Home / User / Logout */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Link
+              to="/"
+              className="px-2.5 py-1.5 rounded-full bg-abhyuday-card border border-abhyuday-rule hover:bg-sun/30 text-[11px] font-bold text-ink inline-flex items-center gap-1 whitespace-nowrap transition"
+              title="Back to main website home page"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-rust" />
+              <span>Main Site</span>
+            </Link>
             {user && (
               <>
                 <Link
