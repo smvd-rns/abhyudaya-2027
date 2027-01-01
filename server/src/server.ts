@@ -11,9 +11,11 @@ import { passRouter } from './routes/pass.js';
 import { scannerRouter } from './routes/scanner.js';
 import { adminRouter } from './routes/admin.js';
 import { gitaRouter } from './routes/gita.js';
+import { analyticsRouter } from './routes/analytics.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { ensureReferralSchemaAndBackfill } from './services/referralService.js';
 import { ensureGitaSchema } from './services/gitaService.js';
+import { ensureAnalyticsSchema } from './services/analyticsService.js';
 
 const app = express();
 
@@ -35,6 +37,7 @@ app.use('/api/pass', passRouter);
 app.use('/api/scanner', scannerRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/gita', gitaRouter);
+app.use('/api/analytics', analyticsRouter);
 
 app.use(errorHandler);
 
@@ -45,6 +48,9 @@ const server = app.listen(env.port, '127.0.0.1', () => {
   });
   ensureGitaSchema().catch((err) => {
     console.warn('[Gita Schema Note]', err instanceof Error ? err.message : err);
+  });
+  ensureAnalyticsSchema().catch((err) => {
+    console.warn('[Analytics Schema Note]', err instanceof Error ? err.message : err);
   });
 });
 

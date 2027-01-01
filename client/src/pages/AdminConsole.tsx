@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { DigitalPassCard } from '../components/DigitalPassCard';
 import { AdminShell, type AdminTab } from '../components/admin/AdminShell';
 import { OverviewSection } from '../components/admin/OverviewSection';
+import { InsightsSection } from '../components/admin/InsightsSection';
 import { DevoteesSection, type DevoteeRow } from '../components/admin/DevoteesSection';
 import { VipsSection, type VipRow } from '../components/admin/VipsSection';
 import { SevaVolunteersSection, type SevaRow } from '../components/admin/SevaVolunteersSection';
@@ -328,6 +329,8 @@ export function AdminConsole({ initialTab = 'OVERVIEW' }: { initialTab?: AdminTa
             onRefresh={loadOverview}
           />
         )}
+
+        {tab === 'INSIGHTS' && <InsightsSection />}
 
         {tab === 'DEVOTEES' && (
           <DevoteesSection

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Award,
+  BarChart3,
   Crown,
   LayoutDashboard,
   Link2,
@@ -15,7 +16,14 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../BrandLogo';
 
-export type AdminTab = 'OVERVIEW' | 'DEVOTEES' | 'VIPS' | 'SEVA' | 'INVITES' | 'AMBASSADORS';
+export type AdminTab =
+  | 'OVERVIEW'
+  | 'INSIGHTS'
+  | 'DEVOTEES'
+  | 'VIPS'
+  | 'SEVA'
+  | 'INVITES'
+  | 'AMBASSADORS';
 
 interface NavItem {
   id: AdminTab;
@@ -48,6 +56,7 @@ export function AdminShell({
 
   const navItems: NavItem[] = [
     { id: 'OVERVIEW', label: 'Overview', icon: LayoutDashboard },
+    { id: 'INSIGHTS', label: 'Insights', icon: BarChart3 },
     { id: 'DEVOTEES', label: 'Devotees', icon: Users },
     { id: 'VIPS', label: 'VIPs', icon: Crown },
     {

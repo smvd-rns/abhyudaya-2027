@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import { GitaProgressProvider } from './context/GitaProgressContext';
 import { captureInviteFromUrl } from './lib/invite';
+import { VisitorTracker } from './components/VisitorTracker';
 import { HomePage } from './pages/HomePage';
 import { PassPage } from './pages/PassPage';
 import { SankalpDetailPage } from './pages/SankalpDetailPage';
@@ -62,6 +63,7 @@ export function App() {
       <GitaProgressProvider>
         <BrowserRouter>
           <ReferralCaptureEffect />
+          <VisitorTracker />
           <Suspense fallback={<Loader />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -87,6 +89,7 @@ export function App() {
               <Route path="/register-sevak" element={<VolunteerRegisterPage />} />
               <Route path="/seva" element={<SevaWorkspace />} />
               <Route path="/admin" element={<AdminConsole />} />
+              <Route path="/admin/insights" element={<AdminConsole initialTab="INSIGHTS" />} />
               <Route path="/admin/ambassadors" element={<AdminConsole initialTab="AMBASSADORS" />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

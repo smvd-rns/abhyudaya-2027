@@ -4,6 +4,7 @@ import { query, withTransaction } from '../config/db.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { createParticipantWithQr } from '../services/passService.js';
 import { getCachedOverview, invalidateOverviewCache } from '../services/cacheService.js';
+import { getInsightsData, type InsightsRange } from '../services/analyticsService.js';
 
 export const adminRouter = Router();
 
@@ -1116,6 +1117,44 @@ adminRouter.get('/ambassadors/:id', async (req, res, next) => {
         createdAt: r.created_at,
       })),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 9. Self-Hosted Platform Insights & Telemetry
+adminRouter.get('/insights', async (req, res, next) => {
+  try {
+    const rawRange = String(req.query.range || '7d').toLowerCase();
+    const range: InsightsRange =
+      rawRange === 'today' || rawRange === '7d' || rawRange === '30d' || rawRange === 'all'
+        ? rawRange
+        : '7d';
+
+    const rawVisitor = String(req.query.visitor || 'all').toLowerCase();
+    const visitorFilter: 'all' | 'guest' | 'devotee' =
+      rawVisitor === 'guest' || rawVisitor === 'devotee' ? rawVisitor : 'all';
+
+    const rawDevice = String(req.query.device || 'all').toLowerCase();
+    const deviceFilter: 'all' | 'mobile' | 'desktop' | 'tablet' =
+      rawDevice === 'mobile' || rawDevice === 'desktop' || rawDevice === 'tablet'
+        ? rawDevice
+        : 'all';
+
+    const search = String(req.query.q || '').trim().slice(0, 120);
+    const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
+    const limit = Math.min(100, Math.max(5, parseInt(String(req.query.limit || '15'), 10) || 15));
+
+    const data = await getInsightsData({
+      range,
+      search,
+      visitorFilter,
+      deviceFilter,
+      page,
+      limit,
+    });
+
+    res.json(data);
   } catch (err) {
     next(err);
   }

@@ -198,3 +198,37 @@ CREATE TABLE IF NOT EXISTS gita_progress (
   created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- 9. Self-Hosted Site Visits & Telemetry (Zero third-party tracking)
+CREATE TABLE IF NOT EXISTS site_visits (
+  id             BIGSERIAL PRIMARY KEY,
+  visitor_id     VARCHAR(64) NOT NULL,
+  user_id        UUID REFERENCES users(id) ON DELETE SET NULL,
+  user_email     VARCHAR(255),
+  user_role      VARCHAR(30),
+  is_logged_in   BOOLEAN NOT NULL DEFAULT FALSE,
+  page_path      VARCHAR(255) NOT NULL,
+  page_title     VARCHAR(255),
+  referrer       VARCHAR(500),
+  ip_hash        CHAR(64),
+  device_type    VARCHAR(24) NOT NULL DEFAULT 'desktop',
+  browser        VARCHAR(64),
+  os             VARCHAR(64),
+  is_bot         BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_site_visits_created_at
+  ON site_visits (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_site_visits_visitor_id
+  ON site_visits (visitor_id);
+
+CREATE INDEX IF NOT EXISTS idx_site_visits_is_logged_in
+  ON site_visits (is_logged_in);
+
+CREATE INDEX IF NOT EXISTS idx_site_visits_page_path
+  ON site_visits (page_path);
+
+CREATE INDEX IF NOT EXISTS idx_site_visits_is_bot_created
+  ON site_visits (is_bot, created_at DESC);
