@@ -200,9 +200,6 @@ export function InsightsSection() {
               </span>
             )}
           </div>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Zero third-party tracking. Real-time telemetry on visitors, guests, registered devotees, and page reach.
-          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-nowrap overflow-x-auto pb-0.5 xl:pb-0">
