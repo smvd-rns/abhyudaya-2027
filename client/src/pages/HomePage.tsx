@@ -15,7 +15,8 @@ import LandingNavbar from '../components/landing/Navbar';
 import Partners from '../components/landing/Partners';
 import Prabhupada from '../components/landing/Prabhupada';
 import Sankalps from '../components/landing/Sankalps';
-import Sponsors from '../components/landing/Sponsors';
+// Sponsors section temporarily hidden until confirmed
+// import Sponsors from '../components/landing/Sponsors';
 import { useAuth } from '../context/AuthContext';
 import { HOME_GITA_WISDOM, SANKALPS } from '../data/sankalps';
 import { captureInviteFromUrl } from '../lib/invite';
@@ -179,7 +180,8 @@ export function HomePage({ defaultOpenRegister = false }: { defaultOpenRegister?
         </section>
 
         <Guests />
-        <Sponsors />
+        {/* Sponsors section temporarily hidden until confirmed */}
+        {/* <Sponsors /> */}
       </main>
 
       <LandingFooter />
