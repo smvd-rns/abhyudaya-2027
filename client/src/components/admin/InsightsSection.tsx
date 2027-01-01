@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -115,8 +115,14 @@ export function InsightsSection() {
   const [data, setData] = useState<InsightsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isFirstSearchEffect = useRef(true);
+  const requestSeqRef = useRef(0);
 
   useEffect(() => {
+    if (isFirstSearchEffect.current) {
+      isFirstSearchEffect.current = false;
+      return;
+    }
     const t = setTimeout(() => {
       setDebouncedSearch(search.trim());
       setPage(1);
@@ -126,6 +132,7 @@ export function InsightsSection() {
 
   const loadInsights = useCallback(
     async (silent = false) => {
+      const seq = ++requestSeqRef.current;
       if (!silent) setLoading(true);
       setError(null);
       try {
@@ -138,13 +145,17 @@ export function InsightsSection() {
           ...(debouncedSearch ? { q: debouncedSearch } : {}),
         });
         const res = await apiFetch<InsightsResponse>(`/admin/insights?${qs.toString()}`);
-        setData(res);
+        if (seq === requestSeqRef.current) {
+          setData(res);
+        }
       } catch (err) {
-        if (!silent) {
+        if (seq === requestSeqRef.current && !silent) {
           setError(err instanceof Error ? err.message : 'Failed to load insights.');
         }
       } finally {
-        if (!silent) setLoading(false);
+        if (seq === requestSeqRef.current && !silent) {
+          setLoading(false);
+        }
       }
     },
     [range, visitorFilter, deviceFilter, page, limit, debouncedSearch]
@@ -172,18 +183,18 @@ export function InsightsSection() {
   return (
     <div className="space-y-5 animate-fade-up">
       {/* Top Header Card */}
-      <div className="rounded-3xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
+      <div className="rounded-3xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight">
               Platform Insights &amp; Telemetry
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[11px] font-bold text-saffron-600">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-[11px] font-bold text-saffron-600 whitespace-nowrap">
               <Zap className="w-3 h-3" />
               Self-Hosted Live
             </span>
             {data && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 whitespace-nowrap">
                 <Database className="w-3 h-3" />
                 DB Space: {data.dbSize}
               </span>
@@ -194,8 +205,8 @@ export function InsightsSection() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex items-center rounded-full bg-cream-50 border border-slate-200 p-1">
+        <div className="flex items-center gap-2 shrink-0 flex-nowrap overflow-x-auto pb-0.5 xl:pb-0">
+          <div className="inline-flex items-center rounded-full bg-cream-50 border border-slate-200 p-1 shrink-0">
             {RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
@@ -204,7 +215,7 @@ export function InsightsSection() {
                   setRange(opt.id);
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap ${
                   range === opt.id
                     ? 'bg-white text-navy-900 shadow-sm border border-slate-200'
                     : 'text-slate-600 hover:text-navy-900'
@@ -220,7 +231,8 @@ export function InsightsSection() {
             onClick={() => loadInsights(false)}
             disabled={loading}
             aria-label="Refresh insights"
-            className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-cream-50 flex items-center justify-center text-slate-600 transition disabled:opacity-50"
+            title="Refresh insights"
+            className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-cream-50 flex items-center justify-center text-slate-600 transition disabled:opacity-50 shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -265,10 +277,10 @@ export function InsightsSection() {
       </div>
 
       {/* 5 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
           {
-            label: 'Real Unique Visitors',
+            label: 'Unique Visitors',
             value: data?.summary.uniqueVisitors ?? 0,
             sub: 'Unique devices browsing portal',
             icon: Users,
@@ -286,7 +298,7 @@ export function InsightsSection() {
             icon: ShieldCheck,
           },
           {
-            label: 'Bots & Crawlers Filtered',
+            label: 'Bots Filtered',
             value: data?.summary.botsFiltered ?? 0,
             sub: 'WhatsApp, Google, Meta crawlers',
             icon: Bot,
@@ -300,21 +312,23 @@ export function InsightsSection() {
         ].map((card) => (
           <div
             key={card.label}
-            className="rounded-3xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4"
+            className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3 h-full"
           >
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 min-h-[36px]">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 leading-snug">
                 {card.label}
               </p>
-              <span className="w-9 h-9 rounded-full bg-orange-50 border border-orange-200 text-saffron-500 flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-orange-50 border border-orange-200 text-saffron-500 flex items-center justify-center shrink-0">
                 <card.icon className="w-4 h-4" />
               </span>
             </div>
-            <div>
-              <p className="text-3xl font-black text-navy-900 tracking-tight">
+            <div className="mt-auto">
+              <p className="text-2xl sm:text-3xl font-black text-navy-900 tracking-tight tabular-nums leading-none">
                 {card.value.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-slate-500 mt-1">{card.sub}</p>
+              <p className="text-[11px] text-slate-500 mt-2 leading-snug min-h-[30px]">
+                {card.sub}
+              </p>
             </div>
           </div>
         ))}
@@ -364,13 +378,13 @@ export function InsightsSection() {
           </div>
         ) : (
           <div className="overflow-x-auto pb-2">
-            <div className="flex items-end justify-around gap-3 min-w-[320px] h-56 px-2 pt-6 border-b border-slate-200">
+            <div className="relative flex items-end justify-around gap-3 min-w-[320px] h-48 px-2 pt-6 border-b border-slate-200 bg-[linear-gradient(to_top,rgba(226,232,240,0.45)_1px,transparent_1px)] bg-[length:100%_25%]">
               {data.trend.map((d) => {
                 const val = metric === 'uniqueVisitors' ? d.uniqueVisitors : d.pageviews;
-                const heightPct = Math.max(8, Math.round((val / maxTrendValue) * 100));
+                const heightPct = Math.max(10, Math.round((val / maxTrendValue) * 100));
                 return (
-                  <div key={d.day} className="flex flex-col items-center justify-end h-full flex-1 min-w-[44px] max-w-[84px] gap-1.5">
-                    <span className="text-[11px] font-bold text-slate-700">
+                  <div key={d.day} className="flex flex-col items-center justify-end h-full flex-1 min-w-[44px] max-w-[76px] gap-1.5">
+                    <span className="text-[11px] font-bold text-slate-700 tabular-nums">
                       {val.toLocaleString('en-IN')}
                     </span>
                     <div
@@ -378,7 +392,7 @@ export function InsightsSection() {
                         metric === 'uniqueVisitors' ? 'unique visitors' : 'pageviews'
                       }`}
                       style={{ height: `${heightPct}%` }}
-                      className="w-7 sm:w-9 rounded-t-xl bg-gradient-to-t from-saffron-500 to-saffron-400 shadow-sm transition-all duration-300"
+                      className="w-8 sm:w-10 rounded-t-xl bg-gradient-to-t from-saffron-500 to-amber-400 shadow-sm transition-all duration-300"
                     />
                   </div>
                 );
