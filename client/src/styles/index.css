@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .bg-abhyudaya-hero {
+    background: radial-gradient(ellipse 52% 44% at 58% 96%, rgba(246, 168, 28, 0.28) 0%, rgba(238, 122, 31, 0.18) 30%, rgba(184, 67, 26, 0.08) 54%, transparent 78%),
+      radial-gradient(circle at 76% 50%, rgba(246, 168, 28, 0.18) 0%, transparent 56%),
+      radial-gradient(circle at 12% 72%, rgba(36, 59, 122, 0.42) 0%, transparent 56%),
+      linear-gradient(155deg, #0d1633 0%, #15234f 52%, #1b2d63 82%, #243b7a 100%);
+  }
+
+  .bg-abhyudaya-nasha-mukti {
+    background: radial-gradient(ellipse 54% 28% at 54% 8%, rgba(246, 168, 28, 0.14) 0%, rgba(238, 122, 31, 0.06) 38%, transparent 70%),
+      radial-gradient(circle at 90% 82%, rgba(238, 122, 31, 0.36) 0%, rgba(184, 67, 26, 0.2) 34%, transparent 64%),
+      radial-gradient(circle at 12% 26%, rgba(36, 59, 122, 0.28) 0%, transparent 50%),
+      linear-gradient(150deg, #0d1633 0%, #15234f 48%, #2a243d 80%, #5c2a22 100%);
+  }
+
+  .bg-abhyudaya-ribbon {
+    background: linear-gradient(115deg, #f6a81c 0%, #ee7a1f 52%, #b8431a 100%);
+  }
+
+  .bg-parchment {
+    background: linear-gradient(180deg, #fffbf5 0%, #f8e9d4 100%);
+  }
+}
+
+.font-devanagari {
+  font-family: 'Noto Sans Devanagari', 'Montserrat', sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Montserrat', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+
+.text-abhyudaya-gradient {
+  background-image: linear-gradient(95deg, #f6a81c 0%, #ee7a1f 55%, #b8431a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-abhyudaya-gold {
+  background-image: linear-gradient(95deg, #fdd25e 0%, #f6a81c 52%, #ee7a1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Unified custom scrollbar matching the warm cream/navy/orange theme */
+html { scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #fef6eb; }
+::-webkit-scrollbar-thumb {
+  background: rgba(21, 35, 79, 0.28);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(238, 122, 31, 0.6); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:active { background: rgba(184, 67, 26, 0.75); background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: rgba(21, 35, 79, 0.3) #fef6eb; }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.5s ease-out both;
+}
+
+#abhyudaya-qr-reader {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+}
+
+#abhyudaya-qr-reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 0 !important;
+  display: block !important;
+}
+
+#abhyudaya-qr-reader #qr-shaded-region {
+  display: none !important;
+}
+
+@keyframes scanSweep {
+
+  0%,
+  100% {
+    transform: translateY(8px);
+    opacity: 0.75;
+  }
+
+  50% {
+    transform: translateY(188px);
+    opacity: 1;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .animate-fade-up,
+  .animate-scan-sweep {
+    animation: none !important;
+  }
+
+  .transition-all,
+  .transition {
+    transition-duration: 0.01ms !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+}

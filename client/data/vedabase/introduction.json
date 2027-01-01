@@ -1,0 +1,58 @@
+[
+  {
+    "id": "660219bg-new-york",
+    "title": "Bhagavad-gītā Introduction",
+    "verseRef": "Introduction",
+    "chapter": null,
+    "verseStart": null,
+    "verseEnd": null,
+    "date": "1966-02-19",
+    "location": "New York",
+    "language": "English",
+    "transcriptUrl": "https://vedabase.io/en/library/transcripts/660219bg-new-york/",
+    "audioUrl": "https://vedabase.io/media/audio/transcripts/1966/660219BG-NEW_YORK.mp3",
+    "source": "Vedabase"
+  },
+  {
+    "id": "680720bg-montreal",
+    "title": "Bhagavad-gītā Lecture [partially recorded]",
+    "verseRef": "Introduction",
+    "chapter": null,
+    "verseStart": null,
+    "verseEnd": null,
+    "date": "1968-07-20",
+    "location": "Montreal",
+    "language": "English",
+    "transcriptUrl": "https://vedabase.io/en/library/transcripts/680720bg-montreal/",
+    "audioUrl": "https://vedabase.io/media/audio/transcripts/1968/680720BG-MONTREAL.mp3",
+    "source": "Vedabase"
+  },
+  {
+    "id": "681123bg-los-angeles",
+    "title": "Introduction to Bhagavad-gītā As It Is",
+    "verseRef": "Introduction",
+    "chapter": null,
+    "verseStart": null,
+    "verseEnd": null,
+    "date": "1968-11-23",
+    "location": "Los Angeles",
+    "language": "English",
+    "transcriptUrl": "https://vedabase.io/en/library/transcripts/681123bg-los-angeles/",
+    "audioUrl": "https://vedabase.io/media/audio/transcripts/1968/681123BG-LOS_ANGELES.mp3",
+    "source": "Vedabase"
+  },
+  {
+    "id": "750829bgvrn",
+    "title": "Bhagavad-gītā Lecture -- [Hindi--final proofreading pending]",
+    "verseRef": "Introduction",
+    "chapter": null,
+    "verseStart": null,
+    "verseEnd": null,
+    "date": "1975-08-29",
+    "location": "Vrndavana",
+    "language": "Hindi",
+    "transcriptUrl": "https://vedabase.io/en/library/transcripts/750829bgvrn/",
+    "audioUrl": "https://vedabase.io/media/audio/transcripts/1975/750829BG.VRN.mp3",
+    "source": "Vedabase"
+  }
+]
